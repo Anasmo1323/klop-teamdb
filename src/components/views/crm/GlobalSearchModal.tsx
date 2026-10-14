@@ -109,9 +109,9 @@ export function GlobalSearchModal({ open, onClose }: { open: boolean, onClose: (
 
     // Search Invoices
     dataCache.invoices.forEach((i: any) => {
-      if (`${i.client} ${i.code} ${i.po} ${i.id}`.toLowerCase().includes(q)) {
+      if (`${i.client} ${i.code} ${i.invoiceNumber || ""} ${i.po} ${i.id}`.toLowerCase().includes(q)) {
         hits.push({
-          id: i.id, type: "Invoice", title: i.client || "Unknown", subtitle: `INV: ${i.code || i.id}`, tab: "invoices",
+          id: i.id, type: "Invoice", title: i.client || "Unknown", subtitle: `Inv #: ${i.invoiceNumber || i.code || i.id}`, tab: "invoices",
           icon: <Receipt size={14} className="text-green-500" />
         });
       }

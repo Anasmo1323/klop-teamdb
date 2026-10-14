@@ -6,6 +6,7 @@ import {
   flexRender,
   getCoreRowModel,
   getFilteredRowModel,
+  getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
   type SortingState,
@@ -135,17 +136,29 @@ export function ContactsView({ data, searchQuery = "", isAdmin = false, onEdit }
     })
   ], [isAdmin, onEdit]);
 
+  const [paginationState, setPaginationState] = useState({
+    pageIndex: 0,
+    pageSize: 20,
+  });
+
+  useEffect(() => {
+    setPaginationState(prev => ({ ...prev, pageIndex: 0 }));
+  }, [searchQuery]);
+
   const table = useReactTable({
     data,
     columns,
     state: {
       globalFilter: searchQuery,
       sorting,
+      pagination: paginationState,
     },
+    onPaginationChange: setPaginationState,
     onSortingChange: setSorting,
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
     meta: {
       isAdmin,
     }
@@ -218,15 +231,82 @@ export function ContactsView({ data, searchQuery = "", isAdmin = false, onEdit }
           </table>
         </div>
         
-        {table.getRowModel().rows.length > 0 && (
-          <div className="px-6 py-3 border-t border-gray-100 bg-gray-50/50 flex items-center justify-between">
+        {table.getFilteredRowModel().rows.length > 0 && (
+          <div className="px-6 py-3 border-t border-gray-100 bg-gray-50/50 flex items-center justify-between flex-wrap gap-2">
             <span className="text-xs text-gray-500 font-medium">
-              Showing <span className="font-semibold text-gray-900">{data.length}</span> results
+              Showing{" "}
+              <span className="font-semibold text-gray-900">
+                {table.getState().pagination.pageIndex * 20 + 1}
+              </span>{" "}
+              to{" "}
+              <span className="font-semibold text-gray-900">
+                {Math.min(
+                  (table.getState().pagination.pageIndex + 1) * 20,
+                  table.getFilteredRowModel().rows.length
+                )}
+              </span>{" "}
+              of{" "}
+              <span className="font-semibold text-gray-900">
+                {table.getFilteredRowModel().rows.length}
+              </span>{" "}
+              results
             </span>
-            <div className="flex items-center gap-1">
-              <button className="px-2.5 py-1 text-xs font-medium text-gray-600 bg-white border border-gray-200 rounded-md hover:bg-gray-50 shadow-sm disabled:opacity-50">Prev</button>
-              <button className="px-2.5 py-1 text-xs font-medium text-gray-600 bg-white border border-gray-200 rounded-md hover:bg-gray-50 shadow-sm disabled:opacity-50">Next</button>
-            </div>
+            {table.getPageCount() > 1 && (
+              <div className="flex items-center gap-1">
+                <button
+                  className="px-2.5 py-1 text-xs font-medium text-gray-600 bg-white border border-gray-200 rounded-md hover:bg-gray-50 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  disabled={!table.getCanPreviousPage()}
+                  onClick={() => table.previousPage()}
+                >
+                  Prev
+                </button>
+                {Array.from({ length: table.getPageCount() }, (_, i) => i)
+                  .filter(
+                    (p) =>
+                      p === 0 ||
+                      p === table.getPageCount() - 1 ||
+                      Math.abs(p - table.getState().pagination.pageIndex) <= 1
+                  )
+                  .reduce((acc: (number | string)[], p, idx, arr) => {
+                    if (
+                      idx > 0 &&
+                      typeof arr[idx - 1] === "number" &&
+                      (p as number) - (arr[idx - 1] as number) > 1
+                    ) {
+                      acc.push("...");
+                    }
+                    acc.push(p);
+                    return acc;
+                  }, [])
+                  .map((item, idx) =>
+                    item === "..." ? (
+                      <span key={`ellipsis-${idx}`} className="px-1 text-gray-400 text-xs">
+                        ...
+                      </span>
+                    ) : (
+                      <button
+                        key={`page-${item}`}
+                        onClick={() => table.setPageIndex(item as number)}
+                        className={cn(
+                          "w-6 h-6 rounded text-xs font-medium transition-colors",
+                          table.getState().pagination.pageIndex === item
+                            ? "bg-primary text-white font-bold"
+                            : "text-gray-600 hover:bg-gray-100"
+                        )}
+                      >
+                        {(item as number) + 1}
+                      </button>
+                    )
+                  )}
+                <button
+                  className="px-2.5 py-1 text-xs font-medium text-gray-600 bg-white border border-gray-200 rounded-md hover:bg-gray-50 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  disabled={!table.getCanNextPage()}
+                  onClick={() => table.nextPage()}
+                >
+                  Next
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>
