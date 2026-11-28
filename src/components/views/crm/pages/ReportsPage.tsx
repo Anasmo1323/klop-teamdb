@@ -197,23 +197,23 @@ export function ReportsPage() {
         break;
 
       case "EUR_ONLY":
-        setSelectedModules({ pipelines: true, orders: true, invoices: true, targets: false, upa: false, team: false });
+        setSelectedModules({ pipelines: true, orders: true, invoices: true, targets: false, upa: true, team: false });
         setSelectedCurrencies({ EUR: true, USD: false, EGP: false });
         setMetadata((prev) => ({
           ...prev,
           title: "EUR Operations & Revenue Report",
-          subtitle: "Consolidated Pipeline Deals, Orders, and Invoices Denominated in EUR (€)",
+          subtitle: "Consolidated Pipeline Deals, Orders, Invoices, and UPA Contracts Denominated in EUR (€)",
         }));
         toast.info("Applied 'EUR Only' preset");
         break;
 
       case "EGP_ONLY":
-        setSelectedModules({ pipelines: true, orders: true, invoices: true, targets: false, upa: true, team: false });
+        setSelectedModules({ pipelines: true, orders: true, invoices: true, targets: false, upa: false, team: false });
         setSelectedCurrencies({ EUR: false, USD: false, EGP: true });
         setMetadata((prev) => ({
           ...prev,
-          title: "EGP Local Market & Public Tenders Report",
-          subtitle: "Invoices, UPA Contracts, and Forecasts Denominated in Egyptian Pounds (EGP)",
+          title: "EGP Local Market & Invoices Report",
+          subtitle: "Invoices, Purchase Orders, and Pipeline Deals Denominated in Egyptian Pounds (EGP)",
         }));
         toast.info("Applied 'EGP Only' preset");
         break;
@@ -540,13 +540,13 @@ export function ReportsPage() {
     }
 
     // --- UPA CONTRACTS ---
-    if (selectedModules.upa) {
+    if (selectedModules.upa && selectedCurrencies.EUR) {
       const rows = filterRows(upaStore.rows);
       parts.push({
         id: "upa",
-        title: "UPA Public Tenders & Contracts (EGP)",
+        title: "UPA Public Tenders & Contracts (EUR)",
         category: "upa",
-        currency: "EGP",
+        currency: "EUR",
         amountKey: "contractValue",
         columns: [
           { header: "Contract ID", key: "id", width: 16, alignment: "center" },
@@ -554,7 +554,7 @@ export function ReportsPage() {
           { header: "Supplier", key: "supplier", width: 20 },
           { header: "Contract Value", key: "contractValue", width: 20, isCurrency: true },
           { header: "Commission (%)", key: "commissionPct", width: 16, isPercentage: true },
-          { header: "Commission (EGP)", key: "commissionValue", width: 20, isCurrency: true },
+          { header: "Commission (EUR)", key: "commissionValue", width: 20, isCurrency: true },
           { header: "Status", key: "status", width: 22, alignment: "center" },
           { header: "Collection Period", key: "expectedCollectionPeriod", width: 22 },
         ],
