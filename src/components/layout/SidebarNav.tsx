@@ -11,6 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
   FileSignature,
+  FileSpreadsheet,
 } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { useState } from "react";
@@ -30,6 +31,7 @@ const topNav = [
   { id: "orders",    icon: ShoppingCart,    label: "Purchase Orders" },
   { id: "invoices",  icon: ReceiptText,     label: "Invoices"  },
   { id: "upa",       icon: FileSignature,   label: "UPA Contracts" },
+  { id: "reports",   icon: FileSpreadsheet, label: "Reports" },
   { id: "team",      icon: UsersRound,      label: "Sales Team" },
   { id: "files",     icon: FolderOpen,      label: "Files"     },
 ];

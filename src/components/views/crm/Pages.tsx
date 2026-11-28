@@ -7,3 +7,4 @@ export { InvoicesPage } from "./pages/InvoicesPage";
 export { SalesTeamPage } from "./pages/SalesTeamPage";
 export { SetupPage } from "./pages/SetupPage";
 export { UpaContractsPage } from "./pages/UpaContractsPage";
+export { ReportsPage } from "./pages/ReportsPage";
